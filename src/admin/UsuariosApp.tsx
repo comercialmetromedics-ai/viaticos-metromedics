@@ -6,7 +6,7 @@ import { fdate } from '../lib/util'
 import { Modulos, Tag } from '../ui'
 import type { Modulo } from '../ui'
 
-const MODS: [ModAcceso, string][] = [['via', 'Viáticos'], ['evi', 'Evidencias'], ['fac', 'Facturación']]
+const MODS: [ModAcceso, string][] = [['via', 'Viáticos'], ['evi', 'Evidencias'], ['caj', 'Caja menor'], ['fac', 'Facturación']]
 
 /** Administrador general: activa cuentas y asigna el acceso de cada persona a cada módulo */
 export default function UsuariosApp({ onModulo }: { onModulo: (m: Modulo | null) => void }) {
@@ -48,7 +48,7 @@ export default function UsuariosApp({ onModulo }: { onModulo: (m: Modulo | null)
     <main className="apane">
       <h2>Usuarios y accesos{pend > 0 && <> <Tag k="w">{pend} pendiente{pend > 1 ? 's' : ''}</Tag></>}</h2>
       <p className="note">Cada persona crea su cuenta desde la app con «Crear cuenta» y aparece aquí como <b>pendiente</b>. Actívala y elige a qué módulos entra:
-        <b> Usuario</b> usa el módulo (técnico que reporta, carga evidencias o factura) y <b>Administrador</b> además gestiona (aprueba viáticos, caja menor, cuentas de cobro, inventarios…).
+        <b> Usuario</b> usa el módulo (técnico que reporta, carga evidencias o factura) y <b>Administrador</b> además gestiona (aprueba viáticos y cuentas de cobro, registra entradas de caja, gestiona inventarios…).
         El <b>administrador general</b> entra a todo y es quien asigna estos accesos.</p>
       <input className="inp" style={{ maxWidth: 340 }} value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar persona" aria-label="Buscar persona" />
       <div className="tblw mt"><table className="stack">

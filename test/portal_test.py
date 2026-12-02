@@ -4,7 +4,11 @@ src = open('/home/claude/viaticos/test/ui_test.py').read()
 exec(src[:src.index("errs = []")])
 F = '00000000-0000-0000-0000-00000000000f'
 DB['perfiles'].append({'id': F, 'nombre': 'Laura Facturación', 'email': 'f@m.co', 'rol': 'tecnico', 'activo': True, 'created_at': '2026-11-01T10:00:00Z'})
-DB['accesos'] = [{'usuario': C, 'modulo': 'via', 'nivel': 'usuario'}, {'usuario': C, 'modulo': 'evi', 'nivel': 'usuario'}, {'usuario': F, 'modulo': 'fac', 'nivel': 'usuario'}]
+DB['accesos'] = [{'usuario': C, 'modulo': 'via', 'nivel': 'usuario'}, {'usuario': C, 'modulo': 'evi', 'nivel': 'usuario'}, {'usuario': F, 'modulo': 'fac', 'nivel': 'usuario'}, {'usuario': J, 'modulo': 'caj', 'nivel': 'usuario'}]
+DB['caja_entradas'] = [{'id': 1, 'fecha': hoy, 'monto': 500000, 'origen': 'Reposición de caja', 'nota': None, 'soporte_path': None, 'creado_por': A, 'created_at': hoy + 'T14:00:00Z'}]
+DB['config'][0]['caja_minimo'] = 450000
+for p_ in DB['perfiles']:
+    if p_['id'] == J: p_['activo'] = True
 for k in DB['conceptos']:
     k.update(tope_base=10000, rut_modo='no', anexo_nombre=None, anexo_modo='no', pide_retencion=False, retencion_pct=None, retencion_base=None, en_viaticos=True, en_caja=True)
 for r in DB['reportes']:
@@ -27,7 +31,7 @@ def h2(route, req):
             for c in DB['cuentas_cobro']:
                 if c['id'] == b['p_id']: c.update(siigo_numero=b['p_numero'], generada_at=hoy + 'T21:00:00Z', generada_por=USER)
         return route.fulfill(status=204, headers=hdr, body='')
-    if req.method == 'POST' and u.path in ('/rest/v1/caja_menor', '/rest/v1/cuentas_cobro', '/rest/v1/accesos'):
+    if req.method == 'POST' and u.path in ('/rest/v1/caja_menor', '/rest/v1/cuentas_cobro', '/rest/v1/accesos', '/rest/v1/caja_entradas'):
         b = json.loads(req.post_data or '{}'); b = b if isinstance(b, list) else [b]
         t = u.path.split('/')[-1]
         for x in b:
@@ -78,15 +82,23 @@ with sync_playwright() as p:
     pg.click('.modcard:has-text("Usuarios y accesos")'); pg.wait_for_selector('text=Administrador general'); pg.screenshot(path='/tmp/p5.png', full_page=True)
     pg.locator('select[aria-label="Facturación de Carlos Pérez"]').select_option('usuario'); pg.wait_for_timeout(400)
     pg.click('text=‹ Módulos'); pg.click('.modcard:has-text("Viáticos")'); pg.wait_for_selector('.tabs')
-    pg.click('.tabs button:has-text("Caja menor")'); pg.wait_for_selector('#cm-c')
-    pg.fill('input[aria-label="Concepto nuevo"]', 'Papelería'); pg.click('text=Crear concepto'); pg.wait_for_timeout(400)
-    pg.select_option('#cm-c', 'desayuno'); pg.fill('#cm-m', '45000'); pg.fill('#cm-e', 'Mensajero'); pg.fill('#cm-d', 'Desayuno reunión con cliente')
-    pg.click('button.big:has-text("Registrar gasto")'); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/p6.png', full_page=True)
     pg.click('.tabs button:has-text("Cuentas de cobro")'); pg.wait_for_selector('#cc-b')
     pg.fill('#cc-b', 'Pedro Gómez'); pg.fill('#cc-d', '1020304050'); pg.fill('#cc-v', '350000'); pg.fill('#cc-c', 'Servicio de transporte')
     pg.click('button.big:has-text("Enviar a facturación")'); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/p7.png', full_page=True)
     pg.click('.tabs button:has-text("Facturación")'); pg.wait_for_timeout(700); pg.screenshot(path='/tmp/p8.png', full_page=True)
     pg.click('.tabs button:has-text("Aprobados")'); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/p9.png', full_page=True)
     pg.click('.tabs button:has-text("Indicadores")'); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/p10.png', full_page=True)
+    ctx.close()
+    # 4) Comercial con caja menor (usuario): entra directo, registra flete
+    ctx, pg = ctx_de(b, J, 390)
+    pg.goto('http://localhost:4173/'); pg.wait_for_selector('text=Dinero disponible en caja menor', timeout=8000)
+    pg.select_option('#cm-c', 'transporte'); pg.fill('#cm-m', '80000'); pg.fill('#cm-e', 'Servientrega'); pg.fill('#cm-d', 'Envío equipos a Cali')
+    pg.click('button.big:has-text("Registrar gasto")'); pg.wait_for_timeout(700); pg.screenshot(path='/tmp/p11.png', full_page=True)
+    ctx.close()
+    # 5) Admin en caja: entrada
+    ctx, pg = ctx_de(b, A, 1366, "sessionStorage.setItem('modulo','caj')")
+    pg.goto('http://localhost:4173/'); pg.wait_for_selector('text=Dinero disponible en caja menor', timeout=8000)
+    pg.click('text=Registrar entrada'); pg.fill('#ce-m', '300000'); pg.fill('#ce-o', 'Reposición de caja'); pg.click('button.big:has-text("Registrar entrada")'); pg.wait_for_timeout(700)
+    pg.screenshot(path='/tmp/p12.png', full_page=True)
     ctx.close()
 print('RPCS', [r[0] for r in rpcs]); print('accesos C:', [a for a in DB['accesos'] if a['usuario'] == C]); print('ERRS', errs)

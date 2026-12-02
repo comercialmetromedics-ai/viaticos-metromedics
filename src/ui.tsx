@@ -71,8 +71,8 @@ export function Subir({ label, onFile }: { label: string; onFile: (f: File) => v
   )
 }
 
-export type Modulo = 'via' | 'evi' | 'fac' | 'usu'
-export const TITULO_MOD: Record<Modulo, string> = { via: 'Viáticos', evi: 'Evidencias', fac: 'Facturación', usu: 'Usuarios y accesos' }
+export type Modulo = 'via' | 'evi' | 'fac' | 'caj' | 'usu'
+export const TITULO_MOD: Record<Modulo, string> = { via: 'Viáticos', evi: 'Evidencias', fac: 'Facturación', caj: 'Caja menor', usu: 'Usuarios y accesos' }
 /** Título del módulo con botón para volver a la pantalla de módulos */
 export function Modulos({ actual, onCambio }: { actual: Modulo; onCambio?: (m: Modulo | null) => void }) {
   return <div className="modt">

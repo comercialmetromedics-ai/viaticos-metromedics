@@ -8,6 +8,7 @@ import EviTec from './evi/EviTec'
 import EviAdmin from './evi/EviAdmin'
 import FacApp from './fac/FacApp'
 import UsuariosApp from './admin/UsuariosApp'
+import CajaApp from './admin/CajaMenor'
 import type { Modulo } from './ui'
 
 export default function App() {
@@ -38,7 +39,7 @@ export default function App() {
       <div className="links"><button onClick={() => sb.auth.signOut()}>Salir</button></div>
     </div></main>
   )
-  const mods = (['via', 'evi', 'fac'] as const).filter(m => acc[m])
+  const mods = (['via', 'evi', 'caj', 'fac'] as const).filter(m => acc[m])
   if (!mods.length && !superadmin) return (
     <main className="login"><div className="card">
       <h1>Sin módulos asignados</h1>
@@ -53,6 +54,7 @@ export default function App() {
   if (!actual) return <Inicio nombre={yo.nombre} mods={mods} superadmin={superadmin} onElegir={cambiarMod} />
   if (actual === 'usu') return <UsuariosApp onModulo={cambiarMod} />
   if (actual === 'fac') return <FacApp onModulo={volver} />
+  if (actual === 'caj') return <CajaApp onModulo={volver} />
   const esAdmin = acc[actual] === 'admin'
   const admin = esAdmin && modo === 'admin'
   const onAdmin = esAdmin ? () => cambiar('admin') : undefined
@@ -61,13 +63,14 @@ export default function App() {
   return <TecApp key="vt" onAdmin={onAdmin} onModulo={volver} />
 }
 
-const CARDS: Record<'via' | 'evi' | 'fac', [string, string, string]> = {
-  via: ['$', 'Viáticos', 'Reportar gastos por orden de servicio, saldos, caja menor y cuentas de cobro.'],
+const CARDS: Record<'via' | 'evi' | 'fac' | 'caj', [string, string, string]> = {
+  via: ['$', 'Viáticos', 'Reportar gastos por orden de servicio, saldos y cuentas de cobro.'],
+  caj: ['💵', 'Caja menor', 'Dinero disponible, entradas y gastos de caja (fletes, papelería…).'],
   evi: ['📷', 'Evidencias de calibración', 'Inventario del servicio y fotos del equipo y del sticker.'],
   fac: ['🧾', 'Facturación', 'Documentos soporte de viáticos y cuentas de cobro pendientes en Siigo.']
 }
 
-function Inicio({ nombre, mods, superadmin, onElegir }: { nombre: string; mods: ('via' | 'evi' | 'fac')[]; superadmin: boolean; onElegir: (m: Modulo) => void }) {
+function Inicio({ nombre, mods, superadmin, onElegir }: { nombre: string; mods: ('via' | 'evi' | 'fac' | 'caj')[]; superadmin: boolean; onElegir: (m: Modulo) => void }) {
   return <main className="inicio">
     <div className="ini-c">
       <img src="icon.svg" alt="" width={48} height={48} />

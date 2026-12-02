@@ -17,7 +17,7 @@ async function comprimir(file: File): Promise<Blob> {
 export const MAX_MB = 8
 
 /** Sube un soporte a la carpeta del usuario y devuelve la ruta guardada */
-export async function subirSoporte(uid: string, file: File, carpeta?: 'evi' | 'inv'): Promise<string> {
+export async function subirSoporte(uid: string, file: File, carpeta?: 'evi' | 'inv' | 'caj'): Promise<string> {
   if (file.size > MAX_MB * 1024 * 1024 && !file.type.startsWith('image/')) throw new Error(`El archivo supera ${MAX_MB} MB.`)
   const blob = await comprimir(file)
   const esPdf = file.type === 'application/pdf'

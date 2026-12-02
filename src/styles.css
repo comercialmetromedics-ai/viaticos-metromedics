@@ -328,3 +328,9 @@ tr.pend td{background:#fffaf0}
 .siigo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:flex-start}.siigo .inp{max-width:240px}.siigo .err{flex-basis:100%;margin:0}
 tr.sub>td{background:var(--soft)}table.mini{width:100%;font-size:13px}table.mini td{padding:4px 8px;border-bottom:1px solid var(--line)}
 .admin .tabs{flex-wrap:wrap;overflow:visible;row-gap:0}
+.saldo-caja{border-radius:16px;padding:16px 20px;background:#0f5132;color:#fff;display:flex;flex-direction:column;gap:2px}
+.saldo-caja small{opacity:.85}.saldo-caja b{font-size:32px;letter-spacing:-.01em}.saldo-caja span{font-size:14px;font-weight:600}
+.saldo-caja.bajo{background:#8a5a00}.saldo-caja.neg{background:#8b1d1d}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}.okc{color:var(--ok)}.badc{color:var(--bad)}
+.seg.mb{margin-bottom:12px}.minc{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}.money.sm input{font-size:15px}
+@media (max-width:600px){.kpis.k3{grid-template-columns:1fr}}

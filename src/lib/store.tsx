@@ -71,7 +71,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Ctx>(() => {
     const yo = cat.perfiles.find(p => p.id === session?.user.id) || null
     const superadmin = !!yo && yo.activo && yo.rol === 'admin'
-    const acc: Partial<Record<ModAcceso, Nivel>> = superadmin ? { via: 'admin', evi: 'admin', fac: 'admin' }
+    const acc: Partial<Record<ModAcceso, Nivel>> = superadmin ? { via: 'admin', evi: 'admin', fac: 'admin', caj: 'admin' }
       : Object.fromEntries(cat.accesos.filter(a => a.usuario === yo?.id).map(a => [a.modulo, a.nivel]))
     return {
       ...cat, session, yo, acc, superadmin, cargando: !listo || cargando, recargar, toast,

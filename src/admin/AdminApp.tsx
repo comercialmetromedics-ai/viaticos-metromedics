@@ -6,7 +6,6 @@ import { Aprobados, Rechazados } from './Listas'
 import Viaticos from './Viaticos'
 import Indicadores from './Indicadores'
 import Ajustes from './Ajustes'
-import CajaMenor from './CajaMenor'
 import CuentasCobro from './CuentasCobro'
 import SegFacturacion from './SegFacturacion'
 import Legalizaciones from './Legalizaciones'
@@ -17,7 +16,7 @@ import type { Modulo } from '../ui'
 
 const TABS = [
   ['rev', 'Por revisar'], ['apr', 'Aprobados'], ['rec', 'Rechazados'], ['via', 'Viáticos entregados'], ['leg', 'Legalizaciones'],
-  ['est', 'Estados de cuenta'], ['caja', 'Caja menor'], ['cob', 'Cuentas de cobro'], ['sfac', 'Facturación'],
+  ['est', 'Estados de cuenta'], ['cob', 'Cuentas de cobro'], ['sfac', 'Facturación'],
   ['ind', 'Indicadores'], ['ord', 'Órdenes'], ['aju', 'Ajustes']
 ] as const
 type Tab = typeof TABS[number][0]
@@ -77,7 +76,6 @@ export default function AdminApp({ onTec, onModulo }: { onTec: () => void; onMod
         {tab === 'ord' && <Ordenes tick={tick} />}
         {tab === 'ind' && <Indicadores tick={tick} />}
         {tab === 'aju' && <Ajustes />}
-        {tab === 'caja' && <CajaMenor tick={tick} />}
         {tab === 'cob' && <CuentasCobro tick={tick} />}
         {tab === 'sfac' && <SegFacturacion tick={tick} />}
       </main>

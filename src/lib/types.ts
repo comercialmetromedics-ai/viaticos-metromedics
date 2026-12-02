@@ -9,7 +9,7 @@ export interface Concepto {
 }
 export type Modo = 'obligatorio' | 'opcional' | 'no'
 export interface Tope { concepto_id: string; ciudad_id: number; valor: number | null }
-export interface Config { id: number; lim_lv: string; lim_sab: string; lim_dom: string; avisos: number[]; politica: 'marcar' | 'bloquear'; zona: string }
+export interface Config { id: number; lim_lv: string; lim_sab: string; lim_dom: string; avisos: number[]; politica: 'marcar' | 'bloquear'; zona: string; caja_minimo?: number }
 export interface Orden { num: string; cliente: string; ciudad_id: number; creada_por: string | null; responsable: string; created_at: string; archivada: boolean }
 export type Estado = 'pendiente' | 'aprobado' | 'parcial' | 'rechazado'
 export interface Reporte {
@@ -51,7 +51,7 @@ export interface Avance { orden: string; total: number; con_evidencia: number; a
 export interface Servicio { num: string; cliente: string; ciudad_id: number; responsable: string; created_at: string; archivado: boolean }
 
 // ---------- Portal: accesos, caja menor, cuentas de cobro ----------
-export type ModAcceso = 'via' | 'evi' | 'fac'
+export type ModAcceso = 'via' | 'evi' | 'fac' | 'caj'
 export type Nivel = 'usuario' | 'admin'
 export interface Acceso { usuario: string; modulo: ModAcceso; nivel: Nivel }
 export interface CajaMenor { id: number; fecha: string; concepto_id: string; descripcion: string | null; monto: number; entregado_a: string; soporte_path: string | null; creado_por: string; created_at: string }
@@ -59,3 +59,4 @@ export interface CuentaCobro {
   id: number; fecha: string; beneficiario: string; documento: string | null; concepto: string; descripcion: string | null; valor: number
   soporte_path: string | null; creado_por: string; created_at: string; siigo_numero: string | null; generada_por: string | null; generada_at: string | null; anulada: boolean
 }
+export interface CajaEntrada { id: number; fecha: string; monto: number; origen: string; nota: string | null; soporte_path: string | null; creado_por: string; created_at: string }
