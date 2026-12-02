@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useApp } from '../lib/store'
 import { sb } from '../lib/sb'
-import type { Consignacion, Reporte } from '../lib/types'
+import type { CajaMenor, Consignacion, Reporte } from '../lib/types'
 import { flarga, fmt, sumaDias, topeDe, ymd } from '../lib/util'
 import { Cargando } from '../ui'
 
@@ -27,6 +27,7 @@ export default function Indicadores({ tick }: { tick: number }) {
   const [reps, setReps] = useState<Reporte[] | null>(null)
   const [sem, setSem] = useState<Reporte[]>([])
   const [cons, setCons] = useState<Consignacion[]>([])
+  const [caja, setCaja] = useState<CajaMenor[]>([])
   const desde = inicio(per)
   const desde12 = sumaDias(inicio('sem'), -77)
 
@@ -35,8 +36,9 @@ export default function Indicadores({ tick }: { tick: number }) {
     Promise.all([
       sb.from('reportes').select('*').gte('fecha_gasto', desde),
       sb.from('reportes').select('*').gte('fecha_gasto', desde12).in('estado', ['aprobado', 'parcial']),
-      sb.from('consignaciones').select('*').gte('fecha', desde)
-    ]).then(([a, b, c]) => { setReps(a.data || []); setSem(b.data || []); setCons(c.data || []) })
+      sb.from('consignaciones').select('*').gte('fecha', desde),
+      sb.from('caja_menor').select('*').gte('fecha', desde)
+    ]).then(([a, b, c, d]) => { setReps(a.data || []); setSem(b.data || []); setCons(c.data || []); setCaja(d.data || []) })
   }, [desde, desde12, tick])
 
   if (!reps) return <Cargando />
@@ -47,6 +49,9 @@ export default function Indicadores({ tick }: { tick: number }) {
   const fuera = conTope.filter(x => x.r.monto > (x.t as number)).length
   const noRec = apr.reduce((s, r) => s + (r.monto - (r.aprobado || 0)), 0)
   const tarde = reps.filter(r => r.extemporaneo).length
+  const totCaja = caja.reduce((s, c) => s + c.monto, 0)
+  const cajaPor = [...caja.reduce((m, c) => { const k = app.concepto(c.concepto_id)?.nombre || c.concepto_id; return m.set(k, (m.get(k) || 0) + c.monto) }, new Map<string, number>())].sort((a, b) => b[1] - a[1])
+  const totalPor = (() => { const m = new Map<string, number>(); apr.forEach(r => { const k = app.concepto(r.concepto_id)?.nombre || r.concepto_id; m.set(k, (m.get(k) || 0) + (r.aprobado || 0)) }); cajaPor.forEach(([k, v]) => m.set(k, (m.get(k) || 0) + v)); return [...m].sort((a, b) => b[1] - a[1]) })()
   const agrupar = (f: (r: Reporte) => string) => {
     const m = new Map<string, number>(); apr.forEach(r => m.set(f(r), (m.get(f(r)) || 0) + (r.aprobado || 0)))
     return [...m.entries()].sort((a, b) => b[1] - a[1])
@@ -69,6 +74,8 @@ export default function Indicadores({ tick }: { tick: number }) {
     </div>
     <div className="kpis">
       <div className="main"><small>Total aprobado</small><b>{fmt(tot)}</b></div>
+      <div><small>Caja menor · {caja.length} gastos</small><b>{fmt(totCaja)}</b></div>
+      <div><small>Gasto total (viáticos + caja menor)</small><b>{fmt(tot + totCaja)}</b></div>
       <div><small>Viáticos consignados</small><b>{fmt(cons.reduce((s, c) => s + c.monto, 0))}</b></div>
       <div><small>Por revisar · {pend.length} reportes</small><b>{fmt(pend.reduce((s, r) => s + r.monto, 0))}</b></div>
       <div><small>Reportes recibidos</small><b>{reps.length}</b></div>
@@ -82,6 +89,8 @@ export default function Indicadores({ tick }: { tick: number }) {
       <div><h3 className="t0">Aprobado por técnico</h3><Barras datos={agrupar(r => app.nombre(r.tecnico))} /></div>
       <div><h3 className="t0">Aprobado por cliente</h3><Barras datos={agrupar(r => app.orden(r.orden)?.cliente || r.orden).slice(0, 8)} /></div>
       <div><h3 className="t0">Aprobado por ciudad</h3><Barras datos={agrupar(r => app.ciudad(app.orden(r.orden)?.ciudad_id))} /></div>
+      <div><h3 className="t0">Caja menor por concepto</h3><Barras datos={cajaPor} /></div>
+      <div><h3 className="t0">Gasto total por concepto (viáticos + caja menor)</h3><Barras datos={totalPor} /></div>
     </div>
     <h3>Aprobado por semana · últimas 12</h3>
     <div className="cols">{semanas.map((s, i) => <div key={i} title={fmt(s.v)}><i style={{ height: `${(s.v / wm) * 100}%` }} /><span>{i % 3 === 2 || i === 11 ? s.l : ''}</span></div>)}</div>

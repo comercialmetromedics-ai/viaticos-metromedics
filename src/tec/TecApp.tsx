@@ -10,7 +10,7 @@ import type { Modulo } from '../ui'
 type Pantalla = 'home' | 'orden' | 'nueva' | 'form' | 'ok' | 'mis' | 'nov' | 'noresp'
 interface Borrador {
   orden: string; fecha: string; concepto: string; subtipo: string; descripcion: string; noches: string; monto: string
-  fe: boolean | null; soporte: File | string | null; rut: File | string | null; anexo: File | string | null; ret: boolean | null; retV: string; retN: string; rutPend?: boolean; anexoPend?: boolean; obs: string; editId?: number; motivo?: string | null
+  fe: boolean | null; soporte: File | string | null; rut: File | string | null; anexo: File | string | null; ret: boolean | null; retV: string; retN: string; rutPend?: boolean; anexoPend?: boolean; hDesde?: string; hHasta?: string; obs: string; editId?: number; motivo?: string | null
 }
 
 
@@ -34,7 +34,7 @@ function usePantalla() {
   return [p, ir] as const
 }
 
-export default function TecApp({ onAdmin, onModulo }: { onAdmin?: () => void; onModulo: (m: Modulo | null) => void }) {
+export default function TecApp({ onAdmin, onModulo }: { onAdmin?: () => void; onModulo?: (m: Modulo | null) => void }) {
   const app = useApp()
   const { yo, config, ordenes, conceptos, topes, toast } = app
   const uid = yo!.id
@@ -119,7 +119,7 @@ export default function TecApp({ onAdmin, onModulo }: { onAdmin?: () => void; on
   }
   function corregir(r: Reporte) {
     setD({ orden: r.orden, fecha: r.fecha_gasto, concepto: r.concepto_id, subtipo: r.subtipo || '', descripcion: r.descripcion || '', noches: String(r.noches),
-      monto: String(r.monto), fe: r.factura_electronica, soporte: r.soporte_path, rut: r.rut_path, anexo: r.anexo_path, rutPend: r.rut_pendiente, anexoPend: r.anexo_pendiente, ret: r.retencion, retV: r.retencion_valor ? String(r.retencion_valor) : '', retN: r.retencion_nota || '', obs: r.observaciones || '', editId: r.id, motivo: r.motivo })
+      monto: String(r.monto), fe: r.factura_electronica, soporte: r.soporte_path, rut: r.rut_path, anexo: r.anexo_path, rutPend: r.rut_pendiente, anexoPend: r.anexo_pendiente, hDesde: r.hospedaje_desde || '', hHasta: r.hospedaje_hasta || '', ret: r.retencion, retV: r.retencion_valor ? String(r.retencion_valor) : '', retN: r.retencion_nota || '', obs: r.observaciones || '', editId: r.id, motivo: r.motivo })
     ir('form')
   }
 
@@ -383,7 +383,8 @@ function Formulario({ x, d }: { x: X, d: Borrador }) {
   const [err, setErr] = useState(''); const [busy, setBusy] = useState('')
   const o = app.orden(f.orden)!
   const c = conceptos.find(x => x.id === f.concepto)
-  const monto = num(f.monto), noches = Math.max(1, num(f.noches))
+  const nochesH = c?.por_noche && f.hDesde && f.hHasta ? Math.round((new Date(f.hHasta + 'T12:00:00').getTime() - new Date(f.hDesde + 'T12:00:00').getTime()) / 86400000) : 0
+  const monto = num(f.monto), noches = c?.por_noche ? Math.max(1, nochesH) : 1
   const tope = c ? topeDe(c.id, o, noches, conceptos, topes) : null
   const base = c && o ? topes.find(t => t.concepto_id === c.id && t.ciudad_id === o.ciudad_id)?.valor : null
   const s = saldos.find(x => x.orden === f.orden)
@@ -397,7 +398,10 @@ function Formulario({ x, d }: { x: X, d: Borrador }) {
   async function enviar() {
     setErr('')
     const e = !f.fecha ? 'Indica la fecha del gasto.' : !c ? 'Selecciona el concepto.' : c.subtipos.length && !f.subtipo ? 'Selecciona el tipo.' :
-      c.requiere_descripcion && !f.descripcion.trim() ? 'Describe el gasto.' : !monto ? 'Escribe el monto.' :
+      c.requiere_descripcion && !f.descripcion.trim() ? 'Describe el gasto.' :
+      c.por_noche && (!f.hDesde || !f.hHasta) ? 'Indica la fecha de llegada y de salida del hospedaje.' :
+      c.por_noche && nochesH < 1 ? 'La fecha de salida debe ser posterior a la de llegada.' :
+      c.por_noche && nochesH > 60 ? 'El hospedaje no puede superar 60 noches en un reporte.' : !monto ? 'Escribe el monto.' :
       f.fe === null ? 'Indica si el soporte es factura electrónica.' : !f.soporte ? 'Adjunta la foto o archivo del soporte.' :
       !f.fe && c.rut_modo === 'obligatorio' && !f.rut && !f.rutPend ? 'Adjunta el RUT del proveedor o márcalo como pendiente.' :
       c.anexo_modo === 'obligatorio' && !f.anexo && !f.anexoPend ? `Adjunta: ${c.anexo_nombre || 'anexo'} o márcalo como pendiente.` :
@@ -415,6 +419,7 @@ function Formulario({ x, d }: { x: X, d: Borrador }) {
       setBusy('Enviando…')
       const campos = { fecha_gasto: f.fecha, concepto_id: c!.id, subtipo: c!.subtipos.length ? f.subtipo : null,
         descripcion: c!.requiere_descripcion ? f.descripcion.trim() : null, noches: c!.por_noche ? noches : 1, monto,
+        hospedaje_desde: c!.por_noche ? f.hDesde! : null, hospedaje_hasta: c!.por_noche ? f.hHasta! : null,
         factura_electronica: f.fe!, soporte_path: sop, rut_path: rut, anexo_path: anexo,
         rut_pendiente: !f.fe && c!.rut_modo === 'obligatorio' && !rut && !!f.rutPend,
         anexo_pendiente: c!.anexo_modo === 'obligatorio' && !anexo && !!f.anexoPend,
@@ -427,7 +432,8 @@ function Formulario({ x, d }: { x: X, d: Borrador }) {
           p_subtipo: campos.subtipo, p_descripcion: campos.descripcion, p_noches: campos.noches, p_monto: monto, p_fe: campos.factura_electronica,
           p_soporte: sop, p_rut: rut, p_obs: campos.observaciones, p_anexo: anexo,
           p_ret: campos.retencion, p_ret_valor: campos.retencion_valor, p_ret_nota: campos.retencion_nota,
-          p_rut_pend: campos.rut_pendiente, p_anexo_pend: campos.anexo_pendiente })
+          p_rut_pend: campos.rut_pendiente, p_anexo_pend: campos.anexo_pendiente,
+          p_hosp_desde: campos.hospedaje_desde, p_hosp_hasta: campos.hospedaje_hasta })
         if (error) throw error
         r = { ...editando!, ...campos, estado: 'pendiente', reenvios: (editando?.reenvios || 0) + 1 }
       } else {
@@ -452,7 +458,7 @@ function Formulario({ x, d }: { x: X, d: Borrador }) {
     <label className="f" htmlFor="f-c">Concepto</label>
     <select id="f-c" className="inp" value={f.concepto} onChange={e => setF(x => ({ ...x, concepto: e.target.value, subtipo: '', descripcion: '' }))}>
       <option value="">Selecciona el concepto…</option>
-      {conceptos.filter(k => k.activo || k.id === f.concepto).map(k => <option key={k.id} value={k.id}>{k.nombre}</option>)}
+      {conceptos.filter(k => (k.activo && k.en_viaticos !== false) || k.id === f.concepto).map(k => <option key={k.id} value={k.id}>{k.nombre}</option>)}
     </select>
     {c && c.subtipos.length > 0 && <>
       <label className="f" htmlFor="f-s">Tipo</label>
@@ -465,8 +471,13 @@ function Formulario({ x, d }: { x: X, d: Borrador }) {
       <input id="f-d" className="inp" value={f.descripcion} onChange={e => set('descripcion', e.target.value)} placeholder="Describe el gasto" />
     </>}
     {c?.por_noche && <>
-      <label className="f" htmlFor="f-n">Número de noches</label>
-      <input id="f-n" className="inp" type="number" min={1} inputMode="numeric" value={f.noches} onChange={e => set('noches', e.target.value)} />
+      <div className="grid2h">
+        <div><label className="f" htmlFor="f-hd">Llegada (check-in)</label>
+          <input id="f-hd" type="date" className="inp" value={f.hDesde || ''} max={hoy} onChange={e => set('hDesde', e.target.value)} /></div>
+        <div><label className="f" htmlFor="f-hh">Salida (check-out)</label>
+          <input id="f-hh" type="date" className="inp" value={f.hHasta || ''} min={f.hDesde || undefined} onChange={e => set('hHasta', e.target.value)} /></div>
+      </div>
+      <p className="hint">{nochesH > 0 ? <><b>{nochesH} noche{nochesH > 1 ? 's' : ''}</b> de hospedaje · del {fdate(f.hDesde!)} al {fdate(f.hHasta!)}</> : 'Las noches se calculan con las fechas de llegada y salida.'}</p>
     </>}
     <label className="f" htmlFor="f-m">Monto pagado</label>
     <div className="money"><span>$</span><input id="f-m" inputMode="numeric" value={miles(monto)} onChange={e => set('monto', e.target.value)} placeholder="0" /></div>

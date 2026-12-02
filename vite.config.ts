@@ -13,9 +13,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Viáticos Metromedics',
-        short_name: 'Viáticos',
-        description: 'Reporte y control de viáticos del personal de campo',
+        name: 'Portal Metromedics',
+        short_name: 'Portal MMCS',
+        description: 'Portal interno de Metromedics: viáticos, evidencias de calibración y facturación',
         lang: 'es-CO',
         theme_color: '#ff4f00',
         background_color: '#e9eaec',

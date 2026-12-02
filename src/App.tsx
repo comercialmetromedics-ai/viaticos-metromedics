@@ -6,10 +6,12 @@ import TecApp from './tec/TecApp'
 import AdminApp from './admin/AdminApp'
 import EviTec from './evi/EviTec'
 import EviAdmin from './evi/EviAdmin'
+import FacApp from './fac/FacApp'
+import UsuariosApp from './admin/UsuariosApp'
 import type { Modulo } from './ui'
 
 export default function App() {
-  const { session, yo, cargando, recargar } = useApp()
+  const { session, yo, cargando, recargar, acc, superadmin } = useApp()
   const [recuperar, setRecuperar] = useState(false)
   const [modo, setModo] = useState<'admin' | 'tec'>(() => (localStorage.getItem('modo') as 'admin' | 'tec') || 'admin')
   useEffect(() => {
@@ -36,26 +38,48 @@ export default function App() {
       <div className="links"><button onClick={() => sb.auth.signOut()}>Salir</button></div>
     </div></main>
   )
-  if (!modulo) return <Inicio nombre={yo.nombre} onElegir={cambiarMod} />
-  const admin = yo.rol === 'admin' && modo === 'admin'
-  const onAdmin = yo.rol === 'admin' ? () => cambiar('admin') : undefined
-  if (modulo === 'evi') return admin ? <EviAdmin key="ea" onTec={() => cambiar('tec')} onModulo={cambiarMod} /> : <EviTec key="et" onAdmin={onAdmin} onModulo={cambiarMod} />
-  if (admin) return <AdminApp key="va" onTec={() => cambiar('tec')} onModulo={cambiarMod} />
-  return <TecApp key="vt" onAdmin={onAdmin} onModulo={cambiarMod} />
+  const mods = (['via', 'evi', 'fac'] as const).filter(m => acc[m])
+  if (!mods.length && !superadmin) return (
+    <main className="login"><div className="card">
+      <h1>Sin módulos asignados</h1>
+      <p>Hola {yo.nombre.split(' ')[0]}. Tu cuenta está activa, pero todavía no tienes acceso a ningún módulo. Pide al administrador que te lo asigne.</p>
+      <button className="big" onClick={() => recargar()}>Volver a intentar</button>
+      <div className="links"><button onClick={() => sb.auth.signOut()}>Salir</button></div>
+    </div></main>
+  )
+  // Si solo tiene un módulo entra directo
+  const actual: Modulo | null = modulo && (modulo === 'usu' ? superadmin : acc[modulo]) ? modulo : (mods.length === 1 && !superadmin ? mods[0] : null)
+  const volver = mods.length > 1 || superadmin ? cambiarMod : undefined
+  if (!actual) return <Inicio nombre={yo.nombre} mods={mods} superadmin={superadmin} onElegir={cambiarMod} />
+  if (actual === 'usu') return <UsuariosApp onModulo={cambiarMod} />
+  if (actual === 'fac') return <FacApp onModulo={volver} />
+  const esAdmin = acc[actual] === 'admin'
+  const admin = esAdmin && modo === 'admin'
+  const onAdmin = esAdmin ? () => cambiar('admin') : undefined
+  if (actual === 'evi') return admin ? <EviAdmin key="ea" onTec={() => cambiar('tec')} onModulo={volver} /> : <EviTec key="et" onAdmin={onAdmin} onModulo={volver} />
+  if (admin) return <AdminApp key="va" onTec={() => cambiar('tec')} onModulo={volver} />
+  return <TecApp key="vt" onAdmin={onAdmin} onModulo={volver} />
 }
 
-function Inicio({ nombre, onElegir }: { nombre: string; onElegir: (m: Modulo) => void }) {
+const CARDS: Record<'via' | 'evi' | 'fac', [string, string, string]> = {
+  via: ['$', 'Viáticos', 'Reportar gastos por orden de servicio, saldos, caja menor y cuentas de cobro.'],
+  evi: ['📷', 'Evidencias de calibración', 'Inventario del servicio y fotos del equipo y del sticker.'],
+  fac: ['🧾', 'Facturación', 'Documentos soporte de viáticos y cuentas de cobro pendientes en Siigo.']
+}
+
+function Inicio({ nombre, mods, superadmin, onElegir }: { nombre: string; mods: ('via' | 'evi' | 'fac')[]; superadmin: boolean; onElegir: (m: Modulo) => void }) {
   return <main className="inicio">
     <div className="ini-c">
       <img src="icon.svg" alt="" width={48} height={48} />
+      <p className="hint">Portal Metromedics</p>
       <h1>Hola, {nombre.split(' ')[0]}</h1>
       <p className="hint ink">¿A qué módulo quieres entrar?</p>
-      <button className="modcard" onClick={() => onElegir('via')}>
-        <span className="ic">$</span><div><b>Viáticos</b><small>Reportar gastos por orden de servicio, ver saldos y novedades.</small></div><i>›</i>
-      </button>
-      <button className="modcard" onClick={() => onElegir('evi')}>
-        <span className="ic">📷</span><div><b>Evidencias de calibración</b><small>Inventario del servicio y fotos del equipo y del sticker.</small></div><i>›</i>
-      </button>
+      {mods.map(m => <button key={m} className="modcard" onClick={() => onElegir(m)}>
+        <span className="ic">{CARDS[m][0]}</span><div><b>{CARDS[m][1]}</b><small>{CARDS[m][2]}</small></div><i>›</i>
+      </button>)}
+      {superadmin && <button className="modcard alt" onClick={() => onElegir('usu')}>
+        <span className="ic">👥</span><div><b>Usuarios y accesos</b><small>Activar cuentas y decidir quién entra a cada módulo.</small></div><i>›</i>
+      </button>}
       <div className="links"><button onClick={() => sb.auth.signOut()}>Salir</button></div>
     </div>
   </main>

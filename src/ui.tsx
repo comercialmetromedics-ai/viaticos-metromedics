@@ -4,7 +4,7 @@ import { ESTADOS, fmt } from './lib/util'
 import type { Estado } from './lib/types'
 
 export const Chip = ({ estado }: { estado: Estado }) => <span className={'chip c-' + estado}>{ESTADOS[estado]}</span>
-export const Tag = ({ k = 'n', children }: { k?: 'ok' | 'bad' | 'w' | 'n'; children: ReactNode }) => <span className={'tag ' + k}>{children}</span>
+export const Tag = ({ k = 'n', children }: { k?: 'ok' | 'bad' | 'w' | 'n' | 'i'; children: ReactNode }) => <span className={'tag ' + k}>{children}</span>
 export const Vacio = ({ children }: { children: ReactNode }) => <p className="empty">{children}</p>
 export const Cargando = () => <p className="empty">Cargando…</p>
 
@@ -71,12 +71,12 @@ export function Subir({ label, onFile }: { label: string; onFile: (f: File) => v
   )
 }
 
-export type Modulo = 'via' | 'evi'
-export const TITULO_MOD: Record<Modulo, string> = { via: 'Viáticos', evi: 'Evidencias' }
+export type Modulo = 'via' | 'evi' | 'fac' | 'usu'
+export const TITULO_MOD: Record<Modulo, string> = { via: 'Viáticos', evi: 'Evidencias', fac: 'Facturación', usu: 'Usuarios y accesos' }
 /** Título del módulo con botón para volver a la pantalla de módulos */
-export function Modulos({ actual, onCambio }: { actual: Modulo; onCambio: (m: Modulo | null) => void }) {
+export function Modulos({ actual, onCambio }: { actual: Modulo; onCambio?: (m: Modulo | null) => void }) {
   return <div className="modt">
-    <button type="button" onClick={() => onCambio(null)} aria-label="Volver a los módulos" title="Módulos">‹ Módulos</button>
+    {onCambio && <button type="button" onClick={() => onCambio(null)} aria-label="Volver a los módulos" title="Módulos">‹ Módulos</button>}
     <b>{TITULO_MOD[actual]}</b>
   </div>
 }

@@ -110,7 +110,7 @@ export default function Ajustes() {
     <p className="note">Por concepto y ciudad. Vacío = sin tope (se revisa caso a caso). Se guarda al salir de cada casilla y aplica de inmediato a lo que está por revisar.
       La columna <b>Topes base</b> es la referencia que se copia a las ciudades nuevas; cambiarla no modifica las ciudades ya creadas (usa <i>Aplicar base</i> en una ciudad para copiarla).</p>
     <div className="scroll"><table className="mat"><thead><tr><th>Concepto</th><th>Unidad</th><th className="n base">Topes base</th>{ciuAct.map(c => <th key={c.id} className="n">{c.nombre}<div><button className="link" onClick={() => aplicarBase(c)}>Aplicar base</button></div></th>)}<th></th></tr></thead>
-      <tbody>{conceptos.map(k => <tr key={k.id} className={k.activo ? '' : 'off'}>
+      <tbody>{conceptos.filter(k => k.en_viaticos !== false).map(k => <tr key={k.id} className={k.activo ? '' : 'off'}>
         <td><b>{k.nombre}</b>{k.subtipos.length > 0 && <div className="note">{k.subtipos.join(', ')}</div>}{k.requiere_descripcion && <div className="note">El técnico describe el gasto</div>}
           <div className="anx">
             <label>RUT si no es FE <select value={k.rut_modo} onChange={e => guardarK(k.id, { rut_modo: e.target.value })}>{MODOS}</select></label>

@@ -5,6 +5,7 @@ import { subirSoporte } from '../lib/img'
 import type { Avance, Equipo, Inventario, Servicio } from '../lib/types'
 import { fdate, fhora } from '../lib/util'
 import { Modulos, Soporte, Vacio } from '../ui'
+import type { Modulo } from '../ui'
 import { buscarEquipos, CargarInventario, completo, generarExcelAvance, NuevoServicio, Progreso, useEquipos, useInventarios } from './comun'
 
 type P = 'lista' | 'orden' | 'cargar' | 'equipo' | 'nuevo' | 'servicio'
@@ -23,7 +24,7 @@ function usePantalla() {
   return [p, ir] as const
 }
 
-export default function EviTec({ onAdmin, onModulo }: { onAdmin?: () => void; onModulo: (m: 'via' | 'evi' | null) => void }) {
+export default function EviTec({ onAdmin, onModulo }: { onAdmin?: () => void; onModulo?: (m: Modulo | null) => void }) {
   const app = useApp()
   const { yo } = app
   const [p, ir] = usePantalla()
@@ -89,7 +90,7 @@ function VerOrden({ x }: { x: X }) {
   const [filtro, setFiltro] = useState<'pend' | 'ok' | 'todos'>('pend')
   const [mas, setMas] = useState(60)
   const a = av.find(v => v.orden === orden)
-  const puede = o && (o.responsable === yo!.id || yo!.rol === 'admin')
+  const puede = o && (o.responsable === yo!.id || app.acc.evi === 'admin')
   const r = useMemo(() => buscarEquipos(eqs || [], q), [eqs, q])
   if (!inv) return <>
     <Cabecera x={x} />

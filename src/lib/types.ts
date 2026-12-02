@@ -5,7 +5,7 @@ export interface Concepto {
   id: string; nombre: string; unidad: string; subtipos: string[]
   requiere_descripcion: boolean; por_noche: boolean; activo: boolean; orden: number; tope_base: number | null
   rut_modo: Modo; anexo_nombre: string | null; anexo_modo: Modo; pide_retencion: boolean
-  retencion_pct: number | null; retencion_base: number | null
+  retencion_pct: number | null; retencion_base: number | null; en_viaticos: boolean; en_caja: boolean
 }
 export type Modo = 'obligatorio' | 'opcional' | 'no'
 export interface Tope { concepto_id: string; ciudad_id: number; valor: number | null }
@@ -19,6 +19,8 @@ export interface Reporte {
   retencion: boolean | null; retencion_valor: number | null; retencion_nota: string | null; observaciones: string | null
   estado: Estado; aprobado: number | null; motivo: string | null; reenvios: number; extemporaneo: boolean
   revisado_por: string | null; revisado_at: string | null; legalizacion_id: number | null
+  hospedaje_desde: string | null; hospedaje_hasta: string | null
+  doc_soporte_num: string | null; doc_soporte_at: string | null; doc_soporte_por: string | null
 }
 export interface Consignacion { id: number; orden: string; tecnico: string; fecha: string; monto: number; medio: string; nota: string | null; created_at: string; legalizacion_id: number | null }
 export interface Traspaso { id: number; orden: string; de: string; a: string; fecha: string; monto: number; nota: string | null; created_at: string; legalizacion_de: number | null; legalizacion_a: number | null }
@@ -47,3 +49,13 @@ export interface Equipo {
 }
 export interface Avance { orden: string; total: number; con_evidencia: number; agregados: number; ultima: string | null }
 export interface Servicio { num: string; cliente: string; ciudad_id: number; responsable: string; created_at: string; archivado: boolean }
+
+// ---------- Portal: accesos, caja menor, cuentas de cobro ----------
+export type ModAcceso = 'via' | 'evi' | 'fac'
+export type Nivel = 'usuario' | 'admin'
+export interface Acceso { usuario: string; modulo: ModAcceso; nivel: Nivel }
+export interface CajaMenor { id: number; fecha: string; concepto_id: string; descripcion: string | null; monto: number; entregado_a: string; soporte_path: string | null; creado_por: string; created_at: string }
+export interface CuentaCobro {
+  id: number; fecha: string; beneficiario: string; documento: string | null; concepto: string; descripcion: string | null; valor: number
+  soporte_path: string | null; creado_por: string; created_at: string; siigo_numero: string | null; generada_por: string | null; generada_at: string | null; anulada: boolean
+}

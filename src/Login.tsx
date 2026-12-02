@@ -32,8 +32,8 @@ export default function Login() {
     <main className="login">
       <form className="card" onSubmit={enviar}>
         <img src="icon.svg" alt="" width={56} height={56} />
-        <h1>Viáticos</h1>
-        <p className="hint">Metromedics S.A.S · reporte de gastos de servicios en campo</p>
+        <h1>Portal Metromedics</h1>
+        <p className="hint">Metromedics S.A.S · viáticos, evidencias y facturación</p>
         {modo === 'registro' && <>
           <label className="f" htmlFor="l-n">Nombre completo</label>
           <input id="l-n" className="inp" value={nombre} onChange={e => setNombre(e.target.value)} autoComplete="name" required />

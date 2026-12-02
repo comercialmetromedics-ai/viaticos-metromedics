@@ -5,6 +5,7 @@ exec(src[:src.index("errs = []")])
 INV = open(sys.argv[1] if len(sys.argv) > 1 else '/tmp/inv/inv.xlsx', 'rb').read()
 JPG = open('/tmp/xt/eq.jpg', 'rb').read()
 DB['inventarios'] = []; DB['equipos'] = []; DB['avance_inventarios'] = []; DB['servicios'] = []
+DB['accesos'] = [{'usuario': C, 'modulo': 'via', 'nivel': 'usuario'}, {'usuario': C, 'modulo': 'evi', 'nivel': 'usuario'}]
 for o in DB['ordenes']: o['responsable'] = C
 seq = {'eq': 0}
 def avance():

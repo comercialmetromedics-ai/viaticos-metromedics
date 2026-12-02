@@ -6,6 +6,7 @@ insert into auth.users(id,email,raw_user_meta_data) values
  ('00000000-0000-0000-0000-00000000000d','nuevo@m.co','{}');
 update perfiles set rol='admin',activo=true where email='admin@m.co';
 update perfiles set activo=true where email in ('carlos@m.co','juan@m.co');
+insert into accesos select id, m, 'usuario' from perfiles, (values ('via'),('evi')) v(m) where rol <> 'admin';
 select nombre, rol, activo from perfiles order by email;
 update config set lim_lv='23:59', lim_sab='23:59', lim_dom='23:59';
 

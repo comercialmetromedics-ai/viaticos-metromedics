@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useApp } from '../lib/store'
 import { sb } from '../lib/sb'
 import type { Consignacion, Reporte } from '../lib/types'
-import { codigo, descargarCSV, fdate, fmt, ymd } from '../lib/util'
+import { codigo, descargarCSV, fdate, fhora, fmt, ymd } from '../lib/util'
 import { Cargando, Soporte, Tag, Vacio } from '../ui'
 
 export function Aprobados({ tick }: { tick: number }) {
@@ -37,10 +37,12 @@ export function Aprobados({ tick }: { tick: number }) {
 
   function exportar() {
     descargarCSV(`viaticos-aprobados-${desde}-a-${hasta}.csv`, [
-      ['Código', 'Cliente', 'Orden', 'Ciudad', 'Técnico', 'Fecha gasto', 'Concepto', 'Detalle', 'Factura electrónica', 'Reportado', 'Aprobado', 'Extemporáneo', 'Retención practicada', 'Valor retenido', 'Motivo sin retención'],
+      ['Código', 'Cliente', 'Orden', 'Ciudad', 'Técnico', 'Fecha gasto', 'Concepto', 'Detalle', 'Factura electrónica', 'Reportado', 'Aprobado', 'Extemporáneo', 'Retención practicada', 'Valor retenido', 'Motivo sin retención', 'Hospedaje llegada', 'Hospedaje salida', 'Noches', 'Aprobado el', 'Documento soporte Siigo', 'Documento soporte el'],
       ...vis.map(r => { const o = app.orden(r.orden); return [codigo(r.id), o?.cliente || '', r.orden, app.ciudad(o?.ciudad_id), app.nombre(r.tecnico), r.fecha_gasto,
         app.concepto(r.concepto_id)?.nombre || r.concepto_id, r.subtipo || r.descripcion || '', r.factura_electronica ? 'Sí' : 'No', r.monto, r.aprobado, r.extemporaneo ? 'Sí' : 'No',
-        r.retencion == null ? '' : r.retencion ? 'Sí' : 'No', r.retencion_valor ?? '', r.retencion_nota || ''] })
+        r.retencion == null ? '' : r.retencion ? 'Sí' : 'No', r.retencion_valor ?? '', r.retencion_nota || '',
+        r.hospedaje_desde || '', r.hospedaje_hasta || '', r.hospedaje_desde ? r.noches : '', r.revisado_at ? `${fdate(r.revisado_at)} ${fhora(r.revisado_at)}` : '',
+        r.doc_soporte_num || 'PENDIENTE', r.doc_soporte_at ? `${fdate(r.doc_soporte_at)} ${fhora(r.doc_soporte_at)}` : ''] })
     ])
   }
 
@@ -63,12 +65,13 @@ export function Aprobados({ tick }: { tick: number }) {
             <div className="ord" key={num}>
               <div className="ordh"><b>{num} · {app.ciudad(app.orden(num)?.ciudad_id)}</b>
                 <span>{rs.length} gastos · aprobado <b>{fmt(suma(rs))}</b> · consignado {fmt(cons.filter(c => c.orden === num).reduce((s, c) => s + c.monto, 0))}</span></div>
-              <table className="stack"><thead><tr><th>Fecha</th><th>Técnico</th><th>Concepto</th><th>Soporte</th><th className="n">Reportado</th><th className="n">Aprobado</th></tr></thead>
+              <table className="stack"><thead><tr><th>Fecha</th><th>Técnico</th><th>Concepto</th><th>Soporte</th><th className="n">Reportado</th><th className="n">Aprobado</th><th>Doc. soporte</th></tr></thead>
                 <tbody>{rs.map(r => <tr key={r.id}>
                   <td>{fdate(r.fecha_gasto)}</td><td>{app.nombre(r.tecnico)}</td>
-                  <td>{app.concepto(r.concepto_id)?.nombre}{r.subtipo || r.descripcion ? ' · ' + (r.subtipo || r.descripcion) : ''} {r.estado === 'parcial' && <Tag k="ok">Hasta tope</Tag>} {r.extemporaneo && <Tag k="w">Extemporáneo</Tag>}</td>
+                  <td>{app.concepto(r.concepto_id)?.nombre}{r.subtipo || r.descripcion ? ' · ' + (r.subtipo || r.descripcion) : ''} {r.estado === 'parcial' && <Tag k="ok">Hasta tope</Tag>} {r.extemporaneo && <Tag k="w">Extemporáneo</Tag>}{r.hospedaje_desde && <div className="note">Hospedaje {fdate(r.hospedaje_desde)} → {fdate(r.hospedaje_hasta!)} · {r.noches} noche{r.noches > 1 ? 's' : ''}</div>}</td>
                   <td><div className="mini"><Soporte size="s" path={r.soporte_path} label={r.factura_electronica ? 'FE' : 'Recibo'} />{r.rut_path && <Soporte size="s" path={r.rut_path} label="RUT" />}{r.anexo_path && <Soporte size="s" path={r.anexo_path} label="Anexo" />}</div></td>
-                  <td className="n">{fmt(r.monto)}</td><td className="n"><b>{fmt(r.aprobado)}</b></td></tr>)}</tbody></table>
+                  <td className="n">{fmt(r.monto)}</td><td className="n"><b>{fmt(r.aprobado)}</b></td>
+                  <td>{r.doc_soporte_num ? <><Tag k="ok">Siigo {r.doc_soporte_num}</Tag><div className="note">{fdate(r.doc_soporte_at!)} {fhora(r.doc_soporte_at!)}</div></> : <Tag k="w">En facturación</Tag>}</td></tr>)}</tbody></table>
             </div>
           ))}
         </section>

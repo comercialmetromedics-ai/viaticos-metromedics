@@ -53,7 +53,7 @@ function Tarjeta({ r, saldo, onHecho }: { r: Reporte; saldo?: Saldo; onHecho: ()
   const [motivo, setMotivo] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const det = r.subtipo || r.descripcion || (c?.por_noche ? `${r.noches} ${r.noches > 1 ? 'noches' : 'noche'}` : '')
+  const det = r.subtipo || r.descripcion || (c?.por_noche ? `${r.noches} ${r.noches > 1 ? 'noches' : 'noche'}${r.hospedaje_desde ? ` · ${fdate(r.hospedaje_desde)} → ${fdate(r.hospedaje_hasta!)}` : ''}` : '')
 
   async function decidir(accion: 'aprobar' | 'parcial' | 'rechazar') {
     if (accion === 'rechazar' && !motivo.trim()) return setErr('Escribe el motivo; el técnico lo verá para corregir.')

@@ -7,7 +7,7 @@ import { Modulos, Soporte, Vacio } from '../ui'
 import type { Modulo } from '../ui'
 import { CargarInventario, completo, generarExcelAvance, NuevoServicio, Progreso, useEquipos, useInventarios } from './comun'
 
-export default function EviAdmin({ onTec, onModulo }: { onTec: () => void; onModulo: (m: Modulo | null) => void }) {
+export default function EviAdmin({ onTec, onModulo }: { onTec: () => void; onModulo?: (m: Modulo | null) => void }) {
   const app = useApp()
   const { yo } = app
   const { invs, av, servs, listo, cargar } = useInventarios()

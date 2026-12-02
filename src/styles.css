@@ -314,3 +314,17 @@ th.kcod,.kcod{background:#e8f1ff;color:#123a73}th.kser,.kser{background:#e3f5ec;
 .modt{display:flex;align-items:center;gap:8px}
 .modt button{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:2px 9px;font-size:13px;color:var(--mute)}
 .modt b{font-size:17px}
+.grid2h{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+/* ---------- Portal ---------- */
+.modcard.alt .ic{background:#334155}
+.niv.admin{background:#e8f1ff;color:#123a73;font-weight:600}.niv.usuario{background:#e3f5ec;color:#0a5a36}.niv.no{color:var(--mute)}
+tr.pend td{background:#fffaf0}
+.ckl{display:flex;gap:6px;align-items:center}
+.panelc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}
+.cajag{align-items:start;gap:18px}
+.mt8{margin-top:8px}
+.tag.i{background:#e8f1ff;color:#123a73}
+.rc.fac .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.siigo{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:flex-start}.siigo .inp{max-width:240px}.siigo .err{flex-basis:100%;margin:0}
+tr.sub>td{background:var(--soft)}table.mini{width:100%;font-size:13px}table.mini td{padding:4px 8px;border-bottom:1px solid var(--line)}
+.admin .tabs{flex-wrap:wrap;overflow:visible;row-gap:0}
